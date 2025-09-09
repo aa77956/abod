@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الجبرني ويب</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --info-color: #17a2b8;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: var(--dark-color);
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--gradient-primary);
+            color: white;
+            padding: 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar.collapsed {
+            width: 70px;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .sidebar-nav {
+            padding: 1rem 0;
+        }
+
+        .nav-item {
+            margin: 0.5rem 0;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: right;
+            cursor: pointer;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(255,255,255,0.1);
+            transform: translateX(5px);
+        }
+
+        .nav-icon {
+            margin-left: 1rem;
+            font-size: 1.2rem;
+            width: 25px;
+            text-align: center;
+        }
+
+        .nav-text {
+            font-weight: 500;
+        }
+
+        .sidebar-toggle {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-toggle:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-right: 280px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar.collapsed + .main-content {
+            margin-right: 70px;
+        }
+
+        .main-header {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .main-content-body {
+            padding: 2rem;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--gradient-primary);
+        }
+
+        .stat-card.success::before { background: var(--success-color); }
+        .stat-card.danger::before { background: var(--danger-color); }
+        .stat-card.warning::before { background: var(--warning-color); }
+        .stat-card.info::before { background: var(--info-color); }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-title {
+            color: #666;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-change {
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .stat-change.positive { color: var(--success-color); }
+        .stat-change.negative { color: var(--danger-color); }
+
+        /* Content Sections */
+        .content-section {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary { background: var(--secondary-color); color: white; }
+        .btn-success { background: var(--success-color); color: white; }
+        .btn-danger { background: var(--danger-color); color: white; }
+        .btn-warning { background: var(--warning-color); color: white; }
+        .btn-info { background: var(--info-color); color: white; }
+        .btn-outline { background: transparent; border: 2px solid var(--secondary-color); color: var(--secondary-color); }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .section-body {
+            padding: 2rem;
+        }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 1rem;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+
+        .data-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .data-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* Status badges */
+        .badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-success { background: #d4edda; color: var(--success-color); }
+        .badge-danger { background: #f8d7da; color: var(--danger-color); }
+        .badge-warning { background: #fff3cd; color: var(--warning-color); }
+        .badge-info { background: #d1ecf1; color: var(--info-color); }
+
+        /* Charts Container */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .chart-title {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .chart-placeholder {
+            height: 300px;
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .form-control.textarea {
+            resize: vertical;
+            height: 120px;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            padding: 0.5rem;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: #f8f9fa;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-right: 0;
+            }
+            
+            .main-header {
+                padding: 1rem;
+            }
+            
+            .main-content-body {
+                padding: 1rem;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--secondary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Hide/Show Sections */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Success/Error Messages */
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 1px solid transparent;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-color: #c3e6cb;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-color: #ffeaa7;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-color: #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+            
+            <div class="sidebar-header">
+                <div class="sidebar-logo">الجبرني ويب</div>
+                <div class="sidebar-subtitle">لوحة التحكم</div>
+            </div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-item">
+                    <button class="nav-link active" onclick="showSection('dashboard')">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-text">لوحة المعلومات</span>
+                    </button>
+                </div>
+                <div class="nav-item">
+                    <button class="nav-link" onclick="showSection('projects')">
+                        <span class="nav-icon">📁</span>
+                        <span class="nav-text">المشاريع</span>
+                    </button>
+                </div>
+                <div class="nav-item">
+                    <button class="nav-link" onclick="showSection('messages')">
+                        <span class="nav-icon">📧</span>
+                        <span class="nav-text">الرسائل</span>
+                    </button>
+                </div>
+                <div class="nav-item">
+                    <button class="nav-link" onclick="showSection('clients')">
+                        <span class="nav-icon">👥</span>
+                        <span class="nav-text">العملاء</span>
+                    </button>
+                </div>
+                <div class="nav-item">
+                    <button class="nav-link" onclick="showSection('analytics')">
+                        <span class="nav-icon">📈</span>
+                        <span class="nav-text">التحليلات</span>
+                    </button>
+                </div>
+                <div class="nav-item">
+                    <button class="nav-link" onclick="showSection('services')">
+                        <span class="nav-icon">⚙️</span>
+                        <span class="nav-text">إدارة الخدمات</span>
+                    </button>
+                </div>
+                <div class="nav-item">
+                    <button class="nav-link" onclick="showSection('settings')">
+                        <span class="nav-icon">⚙️</span>
+                        <span class="nav-text">الإعدادات</span>
+                    </button>
+                </div>
+                <div class="nav-item">
+                    <button class="nav-link" onclick="logout()">
+                        <span class="nav-icon">🚪</span>
+                        <span class="nav-text">تسجيل الخروج</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="main-header">
+                <h1 class="page-title" id="pageTitle">لوحة المعلومات</h1>
+                <div class="user-info">
+                    <span>أهلاً بك، المدير</span>
+                    <div class="user-avatar">AJ</div>
+                </div>
+            </header>
+
+            <main class="main-content-body">
+                <!-- Dashboard Section -->
+                <section class="content-section active" id="dashboard-section">
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-title">إجمالي المشاريع</div>
+                                <div class="stat-icon" style="background: var(--secondary-color);">📁</div>
+                            </div>
+                            <div class="stat-value" id="totalProjects">45</div>
+                            <div class="stat-change positive">
+                                <span>↗</span> زيادة 12% هذا الشهر
+                            </div>
+                        </div>
+
+                        <div class="stat-card success">
+                            <div class="stat-header">
+                                <div class="stat-title">المشاريع المكتملة</div>
+                                <div class="stat-icon" style="background: var(--success-color);">✅</div>
+                            </div>
+                            <div class="stat-value" id="completedProjects">38</div>
+                            <div class="stat-change positive">
+                                <span>↗</span> إنجاز ممتاز
+                            </div>
+                        </div>
+
+                        <div class="stat-card warning">
+                            <div class="stat-header">
+                                <div class="stat-title">المشاريع الجارية</div>
+                                <div class="stat-icon" style="background: var(--warning-color);">⏳</div>
+                            </div>
+                            <div class="stat-value" id="activeProjects">7</div>
+                            <div class="stat-change">
+                                <span>→</span> في التطوير حالياً
+                            </div>
+                        </div>
+
+                        <div class="stat-card info">
+                            <div class="stat-header">
+                                <div class="stat-title">الرسائل الجديدة</div>
+                                <div class="stat-icon" style="background: var(--info-color);">📧</div>
+                            </div>
+                            <div class="stat-value" id="newMessages">12</div>
+                            <div class="stat-change positive">
+                                <span>↗</span> رسائل جديدة اليوم
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-container">
+                            <h3 class="chart-title">إحصائيات المشاريع الشهرية</h3>
+                            <div class="chart-placeholder">
+                                <canvas id="projectsChart" width="400" height="300">
+                                    📊 رسم بياني لإحصائيات المشاريع الشهرية
+                                </canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-container">
+                            <h3 class="chart-title">أنواع الخدمات المطلوبة</h3>
+                            <div class="chart-placeholder">
+                                <canvas id="servicesChart" width="400" height="300">
+                                    🥧 رسم دائري لأنواع الخدمات المطلوبة
+                                </canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <div class="section-header">
+                            <h2 class="section-title">آخر الأنشطة</h2>
+                        </div>
+                        <div class="section-body">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>النشاط</th>
+                                        <th>التاريخ</th>
+                                        <th>الحالة</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="activitiesTableBody">
+                                    <tr>
+                                        <td>تم إكمال موقع الشركة التجارية</td>
+                                        <td>اليوم - 2:30 م</td>
+                                        <td><span class="badge badge-success">مكتمل</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>رسالة جديدة من العميل أحمد محمد</td>
+                                        <td>اليوم - 1:15 م</td>
+                                        <td><span class="badge badge-info">جديد</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>بدء العمل على تطبيق الخدمات</td>
+                                        <td>أمس - 10:00 ص</td>
+                                        <td><span class="badge badge-warning">قيد التطوير</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Projects Section -->
+                <section class="content-section" id="projects-section">
+                    <div class="section-header">
+                        <h2 class="section-title">إدارة المشاريع</h2>
+                        <div class="section-actions">
+                            <button class="btn btn-primary" onclick="openModal('addProjectModal')">
+                                <span>➕</span> إضافة مشروع جديد
+                            </button>
+                            <button class="btn btn-outline" onclick="exportProjects()">
+                                <span>📄</span> تصدير البيانات
+                            </button>
+                        </div>
+                    </div>
+                    <div class="section-body">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>اسم المشروع</th>
+                                    <th>العميل</th>
+                                    <th>النوع</th>
+                                    <th>الحالة</th>
+                                    <th>تاريخ البدء</th>
+                                    <th>التقدم</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="projectsTableBody">
+                                <!-- سيتم إدراج البيانات هنا بواسطة JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Messages Section -->
+                <section class="content-section" id="messages-section">
+                    <div class="section-header">
+                        <h2 class="section-title">رسائل العملاء</h2>
+                        <div class="section-actions">
+                            <button class="btn btn-info" onclick="markAllAsRead()">
+                                <span>✓</span> تحديد الكل كمقروء
+                            </button>
+                            <button class="btn btn-danger" onclick="deleteSelectedMessages()">
+                                <span>🗑️</span> حذف المحدد
+                            </button>
+                        </div>
+                    </div>
+                    <div class="section-body">
+                        <div class="alert alert-info" id="messagesAlert" style="display: none;">
+                            سيتم عرض الرسائل هنا
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="selectAllMessages"></th>
+                                    <th>اسم المرسل</th>
+                                    <th>البريد الإلكتروني</th>
+                                    <th>الخدمة المطلوبة</th>
+                                    <th>الرسالة</th>
+                                    <th>التاريخ</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="messagesTableBody">
+                                <!-- سيتم إدراج الرسائل هنا -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Clients Section -->
+                <section class="content-section" id="clients-section">
+                    <div class="section-header">
+                        <h2 class="section-title">إدارة العملاء</h2>
+                        <div class="section-actions">
+                            <button class="btn btn-primary" onclick="openModal('addClientModal')">
+                                <span>👤</span> إضافة عميل جديد
+                            </button>
+                            <button class="btn btn-success" onclick="exportClients()">
+                                <span>📋</span> تصدير قائمة العملاء
+                            </button>
+                        </div>
+                    </div>
+                    <div class="section-body">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>اسم العميل</th>
+                                    <th>البريد الإلكتروني</th>
+                                    <th>الهاتف</th>
+                                    <th>عدد المشاريع</th>
+                                    <th>آخر تواصل</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientsTableBody">
+                                <!-- سيتم إدراج العملاء هنا -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Analytics Section -->
+                <section class="content-section" id="analytics-section">
+                    <div class="section-header">
+                        <h2 class="section-title">تحليلات الموقع</h2>
+                        <div class="section-actions">
+                            <button class="btn btn-info" onclick="refreshAnalytics()">
+                                <span>🔄</span> تحديث البيانات
+                            </button>
+                        </div>
+                    </div>
+                    <div class="section-body">
+                        <div class="dashboard-grid">
+                            <div class="stat-card info">
+                                <div class="stat-header">
+                                    <div class="stat-title">زيارات اليوم</div>
+                                    <div class="stat-icon" style="background: var(--info-color);">👁️</div>
+                                </div>
+                                <div class="stat-value" id="dailyVisits">245</div>
+                                <div class="stat-change positive">
+                                    <span>↗</span> زيادة 18% عن أمس
+                                </div>
+                            </div>
+
+                            <div class="stat-card success">
+                                <div class="stat-header">
+                                    <div class="stat-title">إجمالي الزيارات</div>
+                                    <div class="stat-icon" style="background: var(--success-color);">📊</div>
+                                </div>
+                                <div class="stat-value" id="totalVisits">12,450</div>
+                                <div class="stat-change positive">
+                                    <span>↗</span> نمو مستمر
+                                </div>
+                            </div>
+
+                            <div class="stat-card warning">
+                                <div class="stat-header">
+                                    <div class="stat-title">معدل الارتداد</div>
+                                    <div class="stat-icon" style="background: var(--warning-color);">↩️</div>
+                                </div>
+                                <div class="stat-value">32%</div>
+                                <div class="stat-change negative">
+                                    <span>↘</span> تحسن 5% هذا الشهر
+                                </div>
+                            </div>
+
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <div class="stat-title">متوسط الجلسة</div>
+                                    <div class="stat-icon" style="background: var(--secondary-color);">⏱️</div>
+                                </div>
+                                <div class="stat-value">3:42</div>
+                                <div class="stat-change">
+                                    <span>→</span> دقائق
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="charts-grid">
+                            <div class="chart-container">
+                                <h3 class="chart-title">الزيارات خلال 30 يوم الماضية</h3>
+                                <canvas id="visitsChart" width="400" height="300"></canvas>
+                            </div>
+
+                            <div class="chart-container">
+                                <h3 class="chart-title">المصادر الأكثر زيارة</h3>
+                                <div class="section-body">
+                                    <div style="padding: 1rem;">
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                            <span>البحث المباشر</span>
+                                            <span>45%</span>
+                                        </div>
+                                        <div style="background: #e9ecef; border-radius: 10px; height: 8px; margin-bottom: 1rem;">
+                                            <div style="background: var(--secondary-color); height: 100%; width: 45%; border-radius: 10px;"></div>
+                                        </div>
+
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                            <span>وسائل التواصل</span>
+                                            <span>30%</span>
+                                        </div>
+                                        <div style="background: #e9ecef; border-radius: 10px; height: 8px; margin-bottom: 1rem;">
+                                            <div style="background: var(--success-color); height: 100%; width: 30%; border-radius: 10px;"></div>
+                                        </div>
+
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                            <span>محركات البحث</span>
+                                            <span>25%</span>
+                                        </div>
+                                        <div style="background: #e9ecef; border-radius: 10px; height: 8px;">
+                                            <div style="background: var(--warning-color); height: 100%; width: 25%; border-radius: 10px;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Services Management Section -->
+                <section class="content-section" id="services-section">
+                    <div class="section-header">
+                        <h2 class="section-title">إدارة الخدمات</h2>
+                        <div class="section-actions">
+                            <button class="btn btn-primary" onclick="openModal('addServiceModal')">
+                                <span>⚙️</span> إضافة خدمة جديدة
+                            </button>
+                        </div>
+                    </div>
+                    <div class="section-body">
+                        <div class="dashboard-grid">
+                            <div class="service-management-card">
+                                <h4>تطوير المواقع</h4>
+                                <p>عدد الطلبات: <strong>15</strong></p>
+                                <p>متوسط السعر: <strong>$1,200</strong></p>
+                                <button class="btn btn-outline btn-small" onclick="editService('websites')">تعديل</button>
+                            </div>
+                            
+                            <div class="service-management-card">
+                                <h4>تطبيقات الهاتف</h4>
+                                <p>عدد الطلبات: <strong>8</strong></p>
+                                <p>متوسط السعر: <strong>$2,500</strong></p>
+                                <button class="btn btn-outline btn-small" onclick="editService('apps')">تعديل</button>
+                            </div>
+                            
+                            <div class="service-management-card">
+                                <h4>التجارة الإلكترونية</h4>
+                                <p>عدد الطلبات: <strong>12</strong></p>
+                                <p>متوسط السعر: <strong>$1,800</strong></p>
+                                <button class="btn btn-outline btn-small" onclick="editService('ecommerce')">تعديل</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Settings Section -->
+                <section class="content-section" id="settings-section">
+                    <div class="section-header">
+                        <h2 class="section-title">إعدادات النظام</h2>
+                    </div>
+                    <div class="section-body">
+                        <form id="settingsForm">
+                            <div class="form-group">
+                                <label class="form-label">اسم الموقع</label>
+                                <input type="text" class="form-control" id="siteName" value="الجبرني ويب">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">البريد الإلكتروني للتواصل</label>
+                                <input type="email" class="form-control" id="contactEmail" value="info@aljabrani-web.com">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">رقم الهاتف</label>
+                                <input type="tel" class="form-control" id="phoneNumber" value="+967 777 123 456">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">عنوان الشركة</label>
+                                <textarea class="form-control textarea" id="companyAddress">صنعاء - اليمن</textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">وصف الشركة</label>
+                                <textarea class="form-control textarea" id="companyDescription">نقدم أفضل الحلول التقنية لتطوير المواقع والتطبيقات الذكية</textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <button type="button" class="btn btn-primary" onclick="saveSettings()">
+                                    <span>💾</span> حفظ الإعدادات
+                                </button>
+                                <button type="button" class="btn btn-outline" onclick="resetSettings()">
+                                    <span>🔄</span> إعادة تعيين
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    
+    <!-- Add Project Modal -->
+    <div class="modal" id="addProjectModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">إضافة مشروع جديد</h3>
+                <button class="modal-close" onclick="closeModal('addProjectModal')">×</button>
+            </div>
+            <form id="addProjectForm">
+                <div class="form-group">
+                    <label class="form-label">اسم المشروع</label>
+                    <input type="text" class="form-control" id="projectName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">اسم العميل</label>
+                    <input type="text" class="form-control" id="clientName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">نوع المشروع</label>
+                    <select class="form-control" id="projectType" required>
+                        <option value="">اختر نوع المشروع</option>
+                        <option value="website">موقع إلكتروني</option>
+                        <option value="app">تطبيق هاتف</option>
+                        <option value="ecommerce">متجر إلكتروني</option>
+                        <option value="design">تصميم</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">تاريخ البدء</label>
+                    <input type="date" class="form-control" id="startDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الميزانية المتوقعة</label>
+                    <input type="number" class="form-control" id="budget" placeholder="مثال: 1000">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">وصف المشروع</label>
+                    <textarea class="form-control textarea" id="projectDescription"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">
+                        <span>💾</span> حفظ المشروع
+                    </button>
+                    <button type="button" class="btn btn-outline" onclick="closeModal('addProjectModal')">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Client Modal -->
+    <div class="modal" id="addClientModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">إضافة عميل جديد</h3>
+                <button class="modal-close" onclick="closeModal('addClientModal')">×</button>
+            </div>
+            <form id="addClientForm">
+                <div class="form-group">
+                    <label class="form-label">اسم العميل</label>
+                    <input type="text" class="form-control" id="newClientName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">البريد الإلكتروني</label>
+                    <input type="email" class="form-control" id="newClientEmail" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">رقم الهاتف</label>
+                    <input type="tel" class="form-control" id="newClientPhone">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">اسم الشركة</label>
+                    <input type="text" class="form-control" id="newClientCompany">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">ملاحظات</label>
+                    <textarea class="form-control textarea" id="newClientNotes"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">
+                        <span>👤</span> إضافة العميل
+                    </button>
+                    <button type="button" class="btn btn-outline" onclick="closeModal('addClientModal')">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // متغيرات عامة
+        let currentSection = 'dashboard';
+
+        // الوظائف الأساسية للواجهة
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+        }
+
+        function showSection(sectionName) {
+            try {
+                console.log('Switching to section:', sectionName);
+                
+                // إخفاء جميع الأقسام
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // إزالة الفئة النشطة من جميع الروابط
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('active');
+                });
+                
+                // إظهار القسم المحدد
+                const targetSection = document.getElementById(sectionName + '-section');
+                if (targetSection) {
+                    targetSection.classList.add('active');
+                } else {
+                    console.error('Section not found:', sectionName + '-section');
+                    return;
+                }
+                
+                // تحديد الرابط النشط - استخدام currentTarget بدلاً من target
+                if (event && event.currentTarget) {
+                    event.currentTarget.classList.add('active');
+                }
+                
+                // تحديث عنوان الصفحة
+                const titles = {
+                    'dashboard': 'لوحة المعلومات',
+                    'projects': 'إدارة المشاريع', 
+                    'messages': 'رسائل العملاء',
+                    'clients': 'إدارة العملاء',
+                    'analytics': 'التحليلات',
+                    'services': 'إدارة الخدمات',
+                    'settings': 'الإعدادات'
+                };
+                
+                const pageTitle = document.getElementById('pageTitle');
+                if (pageTitle) {
+                    pageTitle.textContent = titles[sectionName] || 'لوحة التحكم';
+                }
+                
+                currentSection = sectionName;
+                
+                // تحميل بيانات القسم
+                loadSectionData(sectionName);
+                
+            } catch (error) {
+                console.error('Error in showSection:', error);
+                showAlert('حدث خطأ في تحميل القسم', 'danger');
+            }
+        }
+
+        // تحميل بيانات الأقسام
+        function loadSectionData(section) {
+            console.log('Loading data for section:', section);
+            switch(section) {
+                case 'messages':
+                    loadMessages();
+                    break;
+                case 'projects':
+                    loadProjects();
+                    break;
+                case 'clients':
+                    loadClients();
+                    break;
+                case 'analytics':
+                    loadAnalytics();
+                    break;
+                case 'settings':
+                    loadSettings();
+                    break;
+                default:
+                    console.log('No specific data loading for section:', section);
+            }
+        }
+
+        // إدارة النوافذ المنبثقة
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('active');
+            } else {
+                console.error('Modal not found:', modalId);
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+        // عرض التنبيهات
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            alertDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 10000;
+                min-width: 300px;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.style.animation = 'slideOut 0.3s ease forwards';
+                setTimeout(() => alertDiv.remove(), 300);
+            }, 3000);
+        }
+
+        // تحميل الرسائل
+        function loadMessages() {
+            console.log('Loading messages...');
+            const messages = JSON.parse(localStorage.getItem('contactMessages') || '[]');
+            const tbody = document.getElementById('messagesTableBody');
+            
+            if (!tbody) {
+                console.error('Messages table body not found');
+                return;
+            }
+            
+            if (messages.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #666;">لا توجد رسائل حالياً</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = messages.map(msg => `
+                <tr>
+                    <td><input type="checkbox" name="messageSelect" value="${msg.id || Date.now()}"></td>
+                    <td>${msg.name || 'غير محدد'}</td>
+                    <td>${msg.email || 'غير محدد'}</td>
+                    <td>${getServiceName(msg.service) || 'غير محدد'}</td>
+                    <td title="${msg.message || ''}">${msg.message ? msg.message.substring(0, 50) + '...' : 'لا توجد رسالة'}</td>
+                    <td>${formatDate(msg.date)}</td>
+                    <td><span class="badge ${msg.status === 'read' ? 'badge-info' : 'badge-success'}">${msg.status === 'read' ? 'مقروءة' : 'جديدة'}</span></td>
+                    <td>
+                        <button class="btn btn-info btn-small" onclick="viewMessage('${msg.id || Date.now()}')">عرض</button>
+                        <button class="btn btn-success btn-small" onclick="replyToMessage('${msg.id || Date.now()}')">رد</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteMessage('${msg.id || Date.now()}')">حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // تحديث عدد الرسائل الجديدة
+            const newCount = messages.filter(msg => msg.status !== 'read').length;
+            const newMessagesElement = document.getElementById('newMessages');
+            if (newMessagesElement) {
+                newMessagesElement.textContent = newCount;
+            }
+        }
+
+        // تحميل المشاريع
+        function loadProjects() {
+            console.log('Loading projects...');
+            let projects = JSON.parse(localStorage.getItem('projects') || '[]');
+            const tbody = document.getElementById('projectsTableBody');
+            
+            if (!tbody) {
+                console.error('Projects table body not found');
+                return;
+            }
+            
+            // إضافة بعض البيانات التجريبية إذا كانت القائمة فارغة
+            if (projects.length === 0) {
+                const sampleProjects = [
+                    {
+                        id: 1,
+                        name: 'موقع الشركة التجارية',
+                        client: 'أحمد محمد',
+                        type: 'website',
+                        status: 'completed',
+                        startDate: '2024-01-15',
+                        progress: 100,
+                        budget: 1200,
+                        description: 'موقع احترافي للشركة'
+                    },
+                    {
+                        id: 2,
+                        name: 'تطبيق الخدمات',
+                        client: 'فاطمة علي',
+                        type: 'app',
+                        status: 'in-progress',
+                        startDate: '2024-02-01',
+                        progress: 75,
+                        budget: 2500,
+                        description: 'تطبيق لطلب الخدمات'
+                    },
+                    {
+                        id: 3,
+                        name: 'متجر الأزياء',
+                        client: 'سارة أحمد',
+                        type: 'ecommerce',
+                        status: 'planning',
+                        startDate: '2024-02-10',
+                        progress: 25,
+                        budget: 1800,
+                        description: 'متجر إلكتروني للأزياء'
+                    }
+                ];
+                localStorage.setItem('projects', JSON.stringify(sampleProjects));
+                projects = sampleProjects;
+            }
+            
+            tbody.innerHTML = projects.map(project => `
+                <tr>
+                    <td>${project.name || 'بدون اسم'}</td>
+                    <td>${project.client || 'غير محدد'}</td>
+                    <td>${getProjectTypeName(project.type)}</td>
+                    <td><span class="badge ${getStatusClass(project.status)}">${getStatusName(project.status)}</span></td>
+                    <td>${formatDate(project.startDate)}</td>
+                    <td>
+                        <div style="background: #e9ecef; border-radius: 10px; height: 8px; width: 100px; margin-bottom: 5px;">
+                            <div style="background: var(--success-color); height: 100%; width: ${project.progress || 0}%; border-radius: 10px;"></div>
+                        </div>
+                        <small>${project.progress || 0}%</small>
+                    </td>
+                    <td>
+                        <button class="btn btn-info btn-small" onclick="viewProject(${project.id})">عرض</button>
+                        <button class="btn btn-warning btn-small" onclick="editProject(${project.id})">تعديل</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteProject(${project.id})">حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // تحديث الإحصائيات
+            updateProjectStats(projects);
+        }
+
+        // تحميل العملاء
+        function loadClients() {
+            console.log('Loading clients...');
+            let clients = JSON.parse(localStorage.getItem('clients') || '[]');
+            const tbody = document.getElementById('clientsTableBody');
+            
+            if (!tbody) {
+                console.error('Clients table body not found');
+                return;
+            }
+            
+            // إضافة بيانات تجريبية
+            if (clients.length === 0) {
+                const sampleClients = [
+                    {
+                        id: 1,
+                        name: 'أحمد محمد',
+                        email: 'ahmed@example.com',
+                        phone: '+967 777 123 456',
+                        company: 'شركة التجارة المتقدمة',
+                        projects: 3,
+                        lastContact: '2024-02-15',
+                        status: 'active',
+                        notes: 'عميل مهم ومتعاون'
+                    },
+                    {
+                        id: 2,
+                        name: 'فاطمة علي',
+                        email: 'fatima@example.com', 
+                        phone: '+967 712 345 678',
+                        company: 'مؤسسة الخدمات الذكية',
+                        projects: 1,
+                        lastContact: '2024-02-10',
+                        status: 'active',
+                        notes: 'تحتاج متابعة دورية'
+                    }
+                ];
+                localStorage.setItem('clients', JSON.stringify(sampleClients));
+                clients = sampleClients;
+            }
+            
+            tbody.innerHTML = clients.map(client => `
+                <tr>
+                    <td>${client.name || 'بدون اسم'}</td>
+                    <td>${client.email || 'غير محدد'}</td>
+                    <td>${client.phone || 'غير محدد'}</td>
+                    <td>${client.projects || 0}</td>
+                    <td>${formatDate(client.lastContact)}</td>
+                    <td><span class="badge ${client.status === 'active' ? 'badge-success' : 'badge-warning'}">${client.status === 'active' ? 'نشط' : 'غير نشط'}</span></td>
+                    <td>
+                        <button class="btn btn-info btn-small" onclick="viewClient(${client.id})">عرض</button>
+                        <button class="btn btn-warning btn-small" onclick="editClient(${client.id})">تعديل</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // تحميل التحليلات
+        function loadAnalytics() {
+            console.log('Loading analytics...');
+            // تحديث الإحصائيات بقيم عشوائية واقعية
+            const dailyVisitsElement = document.getElementById('dailyVisits');
+            const totalVisitsElement = document.getElementById('totalVisits');
+            
+            if (dailyVisitsElement) {
+                dailyVisitsElement.textContent = Math.floor(Math.random() * 200) + 150;
+            }
+            
+            if (totalVisitsElement) {
+                totalVisitsElement.textContent = (Math.floor(Math.random() * 5000) + 10000).toLocaleString();
+            }
+        }
+
+        // تحميل الإعدادات
+        function loadSettings() {
+            console.log('Loading settings...');
+            const settings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
+            
+            // تحميل القيم في الحقول
+            const fields = ['siteName', 'contactEmail', 'phoneNumber', 'companyAddress', 'companyDescription'];
+            fields.forEach(field => {
+                const element = document.getElementById(field);
+                if (element && settings[field]) {
+                    element.value = settings[field];
+                }
+            });
+        }
+
+        // وظائف المساعدة
+        function getServiceName(service) {
+            const services = {
+                'website': 'تطوير موقع إلكتروني',
+                'app': 'تطبيق هاتف ذكي',
+                'ecommerce': 'متجر إلكتروني',
+                'design': 'تصميم إبداعي',
+                'seo': 'تحسين محركات البحث',
+                'maintenance': 'صيانة ودعم تقني',
+                'consultation': 'استشارة تقنية'
+            };
+            return services[service] || service;
+        }
+
+        function getProjectTypeName(type) {
+            const types = {
+                'website': 'موقع إلكتروني',
+                'app': 'تطبيق هاتف',
+                'ecommerce': 'متجر إلكتروني',
+                'design': 'تصميم'
+            };
+            return types[type] || type;
+        }
+
+        function getStatusName(status) {
+            const statuses = {
+                'planning': 'تخطيط',
+                'in-progress': 'قيد التطوير', 
+                'testing': 'اختبار',
+                'completed': 'مكتمل',
+                'on-hold': 'متوقف'
+            };
+            return statuses[status] || status;
+        }
+
+        function getStatusClass(status) {
+            const classes = {
+                'planning': 'badge-warning',
+                'in-progress': 'badge-info',
+                'testing': 'badge-warning',
+                'completed': 'badge-success',
+                'on-hold': 'badge-danger'
+            };
+            return classes[status] || 'badge-info';
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'غير محدد';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ar-SA', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        // وظائف إدارة الرسائل
+        function viewMessage(messageId) {
+            const messages = JSON.parse(localStorage.getItem('contactMessages') || '[]');
+            const message = messages.find(msg => msg.id == messageId);
+            
+            if (message) {
+                // تحديد الرسالة كمقروءة
+                message.status = 'read';
+                localStorage.setItem('contactMessages', JSON.stringify(messages));
+                
+                // عرض تفاصيل الرسالة
+                alert(`
+الاسم: ${message.name}
+البريد: ${message.email}
+الهاتف: ${message.phone || 'غير محدد'}
+الخدمة: ${getServiceName(message.service)}
+التاريخ: ${formatDate(message.date)}
+
+الرسالة:
+${message.message}
+                `);
+                
+                loadMessages(); // إعادة تحميل الرسائل
+            }
+        }
+
+        function replyToMessage(messageId) {
+            const messages = JSON.parse(localStorage.getItem('contactMessages') || '[]');
+            const message = messages.find(msg => msg.id == messageId);
+            
+            if (message) {
+                // فتح برنامج البريد الإلكتروني
+                const subject = `رد على استفسارك - الجبرني ويب`;
+                const body = `مرحباً ${message.name}،\n\nشكراً لتواصلك معنا...\n\nتحياتنا،\nفريق الجبرني ويب`;
+                window.location.href = `mailto:${message.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            }
+        }
+
+        function deleteMessage(messageId) {
+            if (confirm('هل أنت متأكد من حذف هذه الرسالة؟')) {
+                let messages = JSON.parse(localStorage.getItem('contactMessages') || '[]');
+                messages = messages.filter(msg => msg.id != messageId);
+                localStorage.setItem('contactMessages', JSON.stringify(messages));
+                loadMessages();
+                showAlert('تم حذف الرسالة بنجاح!', 'success');
+            }
+        }
+
+        function markAllAsRead() {
+            let messages = JSON.parse(localStorage.getItem('contactMessages') || '[]');
+            messages = messages.map(msg => ({...msg, status: 'read'}));
+            localStorage.setItem('contactMessages', JSON.stringify(messages));
+            loadMessages();
+            showAlert('تم تحديد جميع الرسائل كمقروءة!', 'success');
+        }
+
+        function deleteSelectedMessages() {
+            const checkboxes = document.querySelectorAll('input[name="messageSelect"]:checked');
+            if (checkboxes.length === 0) {
+                showAlert('يرجى تحديد رسالة واحدة على الأقل للحذف', 'warning');
+                return;
+            }
+            
+            if (confirm(`هل أنت متأكد من حذف ${checkboxes.length} رسالة؟`)) {
+                const selectedIds = Array.from(checkboxes).map(cb => cb.value);
+                let messages = JSON.parse(localStorage.getItem('contactMessages') || '[]');
+                messages = messages.filter(msg => !selectedIds.includes(msg.id.toString()));
+                localStorage.setItem('contactMessages', JSON.stringify(messages));
+                loadMessages();
+                showAlert('تم حذف الرسائل المحددة بنجاح!', 'success');
+            }
+        }
+
+        // وظائف إدارة المشاريع
+        function viewProject(projectId) {
+            const projects = JSON.parse(localStorage.getItem('projects') || '[]');
+            const project = projects.find(p => p.id == projectId);
+            
+            if (project) {
+                alert(`
+اسم المشروع: ${project.name}
+العميل: ${project.client}
+النوع: ${getProjectTypeName(project.type)}
+الحالة: ${getStatusName(project.status)}
+تاريخ البدء: ${formatDate(project.startDate)}
+التقدم: ${project.progress}%
+الميزانية: ${project.budget || 'غير محددة'}$
+
+الوصف:
+${project.description || 'لا يوجد وصف'}
+                `);
+            }
+        }
+
+        function editProject(projectId) {
+            const projects = JSON.parse(localStorage.getItem('projects') || '[]');
+            const project = projects.find(p => p.id == projectId);
+            
+            if (project) {
+                // ملء النموذج بالبيانات الحالية
+                document.getElementById('projectName').value = project.name;
+                document.getElementById('clientName').value = project.client;
+                document.getElementById('projectType').value = project.type;
+                document.getElementById('startDate').value = project.startDate;
+                document.getElementById('budget').value = project.budget || '';
+                document.getElementById('projectDescription').value = project.description || '';
+                
+                // حفظ معرف المشروع للتعديل
+                document.getElementById('addProjectForm').dataset.editingId = projectId;
+                document.querySelector('#addProjectModal .modal-title').textContent = 'تعديل المشروع';
+                document.querySelector('#addProjectForm button[type="submit"]').innerHTML = '<span>💾</span> تحديث المشروع';
+                
+                openModal('addProjectModal');
+            }
+        }
+
+        function deleteProject(projectId) {
+            if (confirm('هل أنت متأكد من حذف هذا المشروع؟')) {
+                let projects = JSON.parse(localStorage.getItem('projects') || '[]');
+                projects = projects.filter(p => p.id != projectId);
+                localStorage.setItem('projects', JSON.stringify(projects));
+                loadProjects();
+                showAlert('تم حذف المشروع بنجاح!', 'success');
+            }
+        }
+
+        // وظائف إدارة العملاء
+        function viewClient(clientId) {
+            const clients = JSON.parse(localStorage.getItem('clients') || '[]');
+            const client = clients.find(c => c.id == clientId);
+            
+            if (client) {
+                alert(`
+الاسم: ${client.name}
+البريد: ${client.email}
+الهاتف: ${client.phone}
+الشركة: ${client.company || 'غير محددة'}
+عدد المشاريع: ${client.projects}
+آخر تواصل: ${formatDate(client.lastContact)}
+الحالة: ${client.status === 'active' ? 'نشط' : 'غير نشط'}
+
+ملاحظات:
+${client.notes || 'لا توجد ملاحظات'}
+                `);
+            }
+        }
+
+        function editClient(clientId) {
+            const clients = JSON.parse(localStorage.getItem('clients') || '[]');
+            const client = clients.find(c => c.id == clientId);
+            
+            if (client) {
+                // ملء النموذج بالبيانات الحالية
+                document.getElementById('newClientName').value = client.name;
+                document.getElementById('newClientEmail').value = client.email;
+                document.getElementById('newClientPhone').value = client.phone;
+                document.getElementById('newClientCompany').value = client.company || '';
+                document.getElementById('newClientNotes').value = client.notes || '';
+                
+                // حفظ معرف العميل للتعديل
+                document.getElementById('addClientForm').dataset.editingId = clientId;
+                document.querySelector('#addClientModal .modal-title').textContent = 'تعديل العميل';
+                document.querySelector('#addClientForm button[type="submit"]').innerHTML = '<span>👤</span> تحديث العميل';
+                
+                openModal('addClientModal');
+            }
+        }
+
+        // وظائف النماذج
+        document.getElementById('addProjectForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('projectName').value,
+                client: document.getElementById('clientName').value,
+                type: document.getElementById('projectType').value,
+                startDate: document.getElementById('startDate').value,
+                budget: document.getElementById('budget').value,
+                description: document.getElementById('projectDescription').value,
+                status: 'planning',
+                progress: 0
+            };
+            
+            let projects = JSON.parse(localStorage.getItem('projects') || '[]');
+            const editingId = this.dataset.editingId;
+            
+            if (editingId) {
+                // تعديل مشروع موجود
+                const index = projects.findIndex(p => p.id == editingId);
+                if (index > -1) {
+                    projects[index] = {...projects[index], ...formData};
+                    showAlert('تم تحديث المشروع بنجاح!', 'success');
+                }
+                delete this.dataset.editingId;
+            } else {
+                // إضافة مشروع جديد
+                formData.id = Date.now();
+                projects.unshift(formData);
+                showAlert('تم إضافة المشروع بنجاح!', 'success');
+            }
+            
+            localStorage.setItem('projects', JSON.stringify(projects));
+            loadProjects();
+            closeModal('addProjectModal');
+            this.reset();
+            
+            // إعادة تعيين النموذج
+            document.querySelector('#addProjectModal .modal-title').textContent = 'إضافة مشروع جديد';
+            document.querySelector('#addProjectForm button[type="submit"]').innerHTML = '<span>💾</span> حفظ المشروع';
+        });
+
+        document.getElementById('addClientForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('newClientName').value,
+                email: document.getElementById('newClientEmail').value,
+                phone: document.getElementById('newClientPhone').value,
+                company: document.getElementById('newClientCompany').value,
+                notes: document.getElementById('newClientNotes').value,
+                projects: 0,
+                lastContact: new Date().toISOString(),
+                status: 'active'
+            };
+            
+            let clients = JSON.parse(localStorage.getItem('clients') || '[]');
+            const editingId = this.dataset.editingId;
+            
+            if (editingId) {
+                // تعديل عميل موجود
+                const index = clients.findIndex(c => c.id == editingId);
+                if (index > -1) {
+                    clients[index] = {...clients[index], ...formData};
+                    showAlert('تم تحديث العميل بنجاح!', 'success');
+                }
+                delete this.dataset.editingId;
+            } else {
+                // إضافة عميل جديد
+                formData.id = Date.now();
+                clients.unshift(formData);
+                showAlert('تم إضافة العميل بنجاح!', 'success');
+            }
+            
+            localStorage.setItem('clients', JSON.stringify(clients));
+            loadClients();
+            closeModal('addClientModal');
+            this.reset();
+            
+            // إعادة تعيين النموذج
+            document.querySelector('#addClientModal .modal-title').textContent = 'إضافة عميل جديد';
+            document.querySelector('#addClientForm button[type="submit"]').innerHTML = '<span>👤</span> إضافة العميل';
+        });
+
+        // وظائف أخرى
+        function exportProjects() {
+            const projects = JSON.parse(localStorage.getItem('projects') || '[]');
+            const dataStr = JSON.stringify(projects, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `projects_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            showAlert('تم تصدير البيانات بنجاح!', 'success');
+        }
+
+        function exportClients() {
+            const clients = JSON.parse(localStorage.getItem('clients') || '[]');
+            const dataStr = JSON.stringify(clients, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `clients_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            showAlert('تم تصدير قائمة العملاء بنجاح!', 'success');
+        }
+
+        function refreshAnalytics() {
+            showAlert('جاري تحديث البيانات...', 'info');
+            
+            setTimeout(() => {
+                // محاكاة تحديث البيانات
+                document.getElementById('dailyVisits').textContent = Math.floor(Math.random() * 500) + 200;
+                document.getElementById('totalVisits').textContent = (Math.floor(Math.random() * 5000) + 10000).toLocaleString();
+                
+                showAlert('تم تحديث البيانات بنجاح!', 'success');
+            }, 1500);
+        }
+
+        function saveSettings() {
+            const settings = {
+                siteName: document.getElementById('siteName').value,
+                contactEmail: document.getElementById('contactEmail').value,
+                phoneNumber: document.getElementById('phoneNumber').value,
+                companyAddress: document.getElementById('companyAddress').value,
+                companyDescription: document.getElementById('companyDescription').value
+            };
+            
+            localStorage.setItem('siteSettings', JSON.stringify(settings));
+            showAlert('تم حفظ الإعدادات بنجاح!', 'success');
+        }
+
+        function resetSettings() {
+            if (confirm('هل أنت متأكد من إعادة تعيين الإعدادات؟')) {
+                document.getElementById('siteName').value = 'الجبرني ويب';
+                document.getElementById('contactEmail').value = 'info@aljabrani-web.com';
+                document.getElementById('phoneNumber').value = '+967 777 123 456';
+                document.getElementById('companyAddress').value = 'صنعاء - اليمن';
+                document.getElementById('companyDescription').value = 'نقدم أفضل الحلول التقنية لتطوير المواقع والتطبيقات الذكية';
+                
+                showAlert('تم إعادة تعيين الإعدادات!', 'info');
+            }
+        }
+
+        function logout() {
+            if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+                window.close();
+                // أو يمكن إعادة التوجيه للصفحة الرئيسية
+                // window.location.href = 'index.html';
+            }
+        }
+
+        // عرض التنبيهات
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            alertDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 10000;
+                min-width: 300px;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.style.animation = 'slideOut 0.3s ease forwards';
+                setTimeout(() => alertDiv.remove(), 300);
+            }, 3000);
+        }
+
+        // إضافة أنيميشن CSS للتنبيهات
+        const alertStyle = document.createElement('style');
+        alertStyle.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+            .btn-small {
+                padding: 0.3rem 0.6rem;
+                font-size: 0.8rem;
+                margin: 0 0.2rem;
+            }
+            .service-management-card {
+                background: white;
+                padding: 1.5rem;
+                border-radius: 15px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+                text-align: center;
+            }
+            .service-management-card h4 {
+                color: var(--primary-color);
+                margin-bottom: 1rem;
+            }
+            .service-management-card p {
+                margin-bottom: 0.5rem;
+                color: #666;
+            }
+        `;
+        document.head.appendChild(alertStyle);
+
+        // تحديد/إلغاء تحديد جميع الرسائل
+        document.getElementById('selectAllMessages').addEventListener('change', function() {
+            const checkboxes = document.querySelectorAll('input[name="messageSelect"]');
+            checkboxes.forEach(cb => cb.checked = this.checked);
+        });
+
+        // تحميل الإعدادات المحفوظة
+        function loadSettings() {
+            const settings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
+            
+            if (settings.siteName) document.getElementById('siteName').value = settings.siteName;
+            if (settings.contactEmail) document.getElementById('contactEmail').value = settings.contactEmail;
+            if (settings.phoneNumber) document.getElementById('phoneNumber').value = settings.phoneNumber;
+            if (settings.companyAddress) document.getElementById('companyAddress').value = settings.companyAddress;
+            if (settings.companyDescription) document.getElementById('companyDescription').value = settings.companyDescription;
+        }
+
+        // تشغيل التطبيق
+        document.addEventListener('DOMContentLoaded', function() {
+            // تحميل البيانات الأولية
+            loadMessages();
+            loadSettings();
+            
+            console.log('✅ لوحة تحكم الجبرني ويب');
+            console.log('🚀 جاهزة للاستخدام');
+            console.log('📊 جميع الوظائف متاحة');
+            
+            showAlert('مرحباً بك في لوحة تحكم الجبرني ويب!', 'success');
+        });
+
+        // التعامل مع الشاشات الصغيرة
+        function handleResponsive() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.querySelector('.main-content');
+            
+            if (window.innerWidth <= 768) {
+                sidebar.classList.add('collapsed');
+                
+                // إضافة زر لفتح القائمة على الشاشات الصغيرة
+                if (!document.querySelector('.mobile-menu-btn')) {
+                    const mobileMenuBtn = document.createElement('button');
+                    mobileMenuBtn.className = 'mobile-menu-btn';
+                    mobileMenuBtn.innerHTML = '☰';
+                    mobileMenuBtn.style.cssText = `
+                        position: fixed;
+                        top: 1rem;
+                        left: 1rem;
+                        z-index: 1001;
+                        background: var(--gradient-primary);
+                        color: white;
+                        border: none;
+                        padding: 0.5rem;
+                        border-radius: 5px;
+                        font-size: 1.2rem;
+                        cursor: pointer;
+                        display: block;
+                    `;
+                    
+                    mobileMenuBtn.addEventListener('click', function() {
+                        sidebar.classList.toggle('active');
+                    });
+                    
+                    document.body.appendChild(mobileMenuBtn);
+                }
+            } else {
+                sidebar.classList.remove('collapsed');
+                const mobileBtn = document.querySelector('.mobile-menu-btn');
+                if (mobileBtn) mobileBtn.remove();
+            }
+        }
+
+        // مراقبة تغيير حجم الشاشة
+        window.addEventListener('resize', handleResponsive);
+        handleResponsive(); // تشغيل أولي
+
+        // إضافة مؤثرات بصرية للإحصائيات
+        function animateStats() {
+            const statValues = document.querySelectorAll('.stat-value');
+            statValues.forEach(stat => {
+                const finalValue = stat.textContent;
+                let currentValue = 0;
+                const increment = parseInt(finalValue) / 50;
+                
+                const animate = () => {
+                    if (currentValue < parseInt(finalValue)) {
+                        currentValue += increment;
+                        stat.textContent = Math.floor(currentValue);
+                        setTimeout(animate, 30);
+                    } else {
+                        stat.textContent = finalValue;
+                    }
+                };
+                
+                // animate(); // يمكن تفعيلها حسب الحاجة
+            });
+        }
+
+        // تحديث الوقت الحقيقي للإحصائيات
+        setInterval(() => {
+            if (currentSection === 'dashboard') {
+                // تحديث بسيط للإحصائيات
+                const messages = JSON.parse(localStorage.getItem('contactMessages') || '[]');
+                const newCount = messages.filter(msg => msg.status !== 'read').length;
+                document.getElementById('newMessages').textContent = newCount;
+                
+                const projects = JSON.parse(localStorage.getItem('projects') || '[]');
+                document.getElementById('totalProjects').textContent = projects.length;
+                document.getElementById('completedProjects').textContent = projects.filter(p => p.status === 'completed').length;
+                document.getElementById('activeProjects').textContent = projects.filter(p => p.status === 'in-progress').length;
+            }
+        }, 30000); // كل 30 ثانية
+    </script>
+</body>
+</html>
